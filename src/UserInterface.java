@@ -1,11 +1,16 @@
 package com.fastLearner.userInterface;
 
 import com.fastLearner.backend.Task;
+import com.fastLearner.backend.ValidateData;
 
+import javax.swing.JScrollPane;
+import java.awt.Dimension;
 import javax.swing.JLabel;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.JComboBox;
 import javax.swing.JButton;
+import javax.swing.BoxLayout;
 import javax.swing.JTextField;
 import java.awt.Font;
 import java.awt.event.ActionListener;
@@ -21,6 +26,8 @@ public JTextField pathToFolder;
 public JTextField fileExtension;
 public JButton startButton;
 public JPanel outputPanel;
+public JScrollPane scrollPane;
+public JComboBox<String> fieldsToSelect;
 public UserInterface()
 {
 jf = new JFrame("File Logger");
@@ -47,15 +54,27 @@ fileExtension.setBounds(200,120,300,50);
 jf.add(fileExtension);
 
 outputPanel = new JPanel();
-outputPanel.setLayout(null);
 outputPanel.setBackground(Color.LIGHT_GRAY); 
-outputPanel.setBounds(20,200,450,450);
-jf.add(outputPanel);
+outputPanel.setLayout(new BoxLayout(outputPanel,BoxLayout.Y_AXIS));
+outputPanel.setPreferredSize(new Dimension(450,800));
+
+scrollPane = new JScrollPane(outputPanel);
+scrollPane.setBounds(20,200,450,450);
+scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+
+jf.add(scrollPane);
 
 startButton = new JButton("Find");
 startButton.setBounds(510,120,100,50);
 startButton.addActionListener(this);
 jf.add(startButton);
+
+String []options = {"Delete","Hide","Read Only","Unhide"};
+
+fieldsToSelect = new JComboBox(options);
+fieldsToSelect.setBounds(510,500,150,100);
+jf.add(fieldsToSelect);
 
 jf.setVisible(true);
 }
@@ -63,20 +82,8 @@ jf.setVisible(true);
 public void actionPerformed(ActionEvent e)
 {
 System.out.println("Button Clicked");
-String path = pathToFolder.getText().trim();
-String extension = fileExtension.getText().trim();
-
+int output = new ValidateData().valid(this);
 Task t = new Task();
-
-if(path.length()==0)
-{
-t.performOperation(0,this);
-}
-//if(extension.length()==0)
-//{
-//t.performOperation(1,this);
-//}
-
-System.out.println(path);
+t.performOperation(output,this);
 }
 }
